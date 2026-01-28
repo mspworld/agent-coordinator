@@ -163,7 +163,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Conflict detection:** Same key, different values across tools.
 - **Integrations:** Generic, Cursor, Claude Code, Gemini CLI, Antigravity.
 - **Flow tracking:** Agent flow tracker and analytics CLI.
-- **Documentation:** README, HOW_IT_WORKS, CLI_USAGE, QUICK_START, DOCUMENT_INDEX, SPEC, validation docs.
+- **Documentation:** README, HOW_IT_WORKS, CLI_USAGE, QUICK_START, PRODUCT, validation docs.
 
 ### File layout
 
@@ -174,7 +174,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### References
 
-- [README.md](README.md), [HOW_IT_WORKS.md](HOW_IT_WORKS.md), [DOCUMENT_INDEX.md](DOCUMENT_INDEX.md).
+- [README.md](README.md), [HOW_IT_WORKS.md](HOW_IT_WORKS.md), [PRODUCT.md](PRODUCT.md).
 
 ---
 

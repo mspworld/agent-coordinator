@@ -10,7 +10,7 @@ Universal cross-tool coordination for AI coding tools. Preserves context and pre
 
 **Positioning:** "Mem0 for files, without the server" — file-based, tool-agnostic coordination with zero setup. No Docker, no servers, no accounts. Just JSON files in `.agent-coordinator/`.
 
-**Docs:** [Document index](DOCUMENT_INDEX.md) · [Product document](PRODUCT.md) · [Why this solution](WHY_THIS_SOLUTION.md) · [Changelog](CHANGELOG.md) · [How it works](HOW_IT_WORKS.md) · [Performance roadmap](PERFORMANCE_ROADMAP.md) · [Launch copy](LAUNCH.md)
+**Docs:** [Quick Start](QUICK_START.md) · [CLI Usage](CLI_USAGE.md) · [How It Works](HOW_IT_WORKS.md) · [Product Document](PRODUCT.md) · [Changelog](CHANGELOG.md)
 
 ## 🎯 Problem
 
@@ -248,55 +248,77 @@ if [ -f .agent-coordinator/hooks/cursor.js ]; then
 fi
 ```
 
-## 📊 Example Scenario
+## 📊 Real-World Scenarios
 
-### Without Coordinator
+### Scenario 1: Auth Method Change
 
-```typescript
-// Agent 1: Changes auth
-// src/auth/jwt.ts → src/auth/sessions.ts
-// AUTH_METHOD: JWT → Sessions
+**Problem:** You switch tools mid-project and lose context.
 
-// Agent 2: Builds UI (doesn't know about change)
-// src/components/Login.tsx
-// Uses JWT (wrong!)
+**Without Coordinator:**
+```bash
+# In Cursor: Change auth from JWT to Sessions
+# You update backend code, but forget to tell other tools
 
-// Result: ❌ Merge conflict, UI broken
+# Switch to Antigravity: Builds login UI
+# Antigravity doesn't know about Sessions change
+# Result: UI uses JWT, backend uses Sessions → ❌ Broken!
 ```
 
-### With Coordinator
+**With Coordinator:**
+```bash
+# In Cursor: Change auth and declare it
+coordinator state set AUTH_METHOD JWT Sessions --tool cursor --reason "Better security"
 
-```typescript
-// Agent 1: Changes auth, declares state
-declareStateChange('agent-1', 'AUTH_METHOD', 'JWT', 'Sessions')
+# Switch to Antigravity: Check state first
+coordinator state get AUTH_METHOD
+# Output: Sessions (set by cursor)
 
-// Agent 2: Checks state before building
-const state = await getGlobalState('AUTH_METHOD')
-// Sees: AUTH_METHOD = Sessions
-// Builds UI for Sessions ✅
-
-// Result: ✅ Merge succeeds, everything aligned
+# Antigravity builds UI for Sessions → ✅ Works perfectly!
 ```
 
-## 🧪 Validation Criteria
+### Scenario 2: API Version Update
 
-### Week 1: Proof of Concept
-- [x] Coordinator detects file overlaps
-- [x] Coordinator detects state conflicts
-- [x] State persists across sessions
-- [x] File locking prevents write conflicts
+**Problem:** Multiple tools working on same API, version conflicts.
 
-### Week 2: Integration
-- [ ] Can detect which worktree agent is in
-- [ ] Can inject state into agent context
-- [ ] Agents can read global state
-- [ ] Agents can declare state changes
+**Without Coordinator:**
+```bash
+# Tool A: Updates API to v2
+# Tool B: Still uses v1 endpoints
+# Result: ❌ API calls fail, merge conflicts
+```
 
-### Week 3: Real-World Test
-- [ ] Scenario: Agent 1 changes API, Agent 2 builds frontend
-- [ ] Agent 2 reads Agent 1's changes from state
-- [ ] Merge succeeds without logical conflicts
-- [ ] **Metric:** Conflict rate drops from X% to Y%
+**With Coordinator:**
+```bash
+# Tool A: Update API version
+coordinator state set API_VERSION v1 v2 --tool cursor --reason "Breaking changes"
+
+# Tool B: Check version before making changes
+coordinator state get API_VERSION
+# Output: v2 (set by cursor)
+# Tool B uses v2 endpoints → ✅ Everything aligned!
+```
+
+### Scenario 3: Database Schema Change
+
+**Problem:** Schema changes not communicated across tools.
+
+**Without Coordinator:**
+```bash
+# Tool A: Changes user table (adds email field)
+# Tool B: Creates queries without email
+# Result: ❌ Missing data, broken queries
+```
+
+**With Coordinator:**
+```bash
+# Tool A: Declare schema change
+coordinator state set USER_SCHEMA "id,name" "id,name,email" --tool claude-code --reason "Add email field"
+
+# Tool B: Check schema before querying
+coordinator state get USER_SCHEMA
+# Output: id,name,email (set by claude-code)
+# Tool B includes email in queries → ✅ All queries work!
+```
 
 ## 📝 API Reference
 
@@ -325,17 +347,22 @@ const context = coordinator.generateContextString('claude-code');
 // See examples/ for more usage patterns
 ```
 
-## 🎯 Next Steps
+## 📚 More Documentation
 
-1. **Test with real Cursor agents** - Run 2 parallel agents on a real project
-2. **Measure conflict rate** - Compare with/without coordinator
-3. **Build Cursor extension** - Automatic integration
-4. **Add more conflict types** - API changes, schema changes, etc.
+- **[Quick Start Guide](QUICK_START.md)** - Get started in 5 minutes
+- **[CLI Usage](CLI_USAGE.md)** - Complete command reference
+- **[How It Works](HOW_IT_WORKS.md)** - Detailed explanation of the system
+- **[Product Document](PRODUCT.md)** - Full feature overview
+- **[Changelog](CHANGELOG.md)** - Version history and updates
+
+## 🤝 Contributing
+
+Found a bug or have an idea? [Open an issue](https://github.com/mspworld/agent-coordinator/issues) or submit a pull request!
 
 ## 📄 License
 
-MIT
+MIT License - See [LICENSE](LICENSE) file for details.
 
 ---
 
-**Status:** Proof of Concept (Week 1) ✅
+**Made with ❤️ for developers who use multiple AI coding tools**

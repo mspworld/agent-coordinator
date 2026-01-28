@@ -131,4 +131,4 @@ Do you use 2+ AI coding tools on the same repo?
 
 ---
 
-*For detailed comparison with existing tools, see [WHY_THIS_SOLUTION.md](WHY_THIS_SOLUTION.md). For product overview, see [PRODUCT.md](PRODUCT.md).*
+*For detailed comparison with existing tools, see [COMPETITIVE_COMPARISON.md](COMPETITIVE_COMPARISON.md). For product overview, see [PRODUCT.md](PRODUCT.md).*

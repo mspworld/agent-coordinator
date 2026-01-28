@@ -219,10 +219,8 @@ coordinator search "Sessions" --type all --limit 10
 | Document | Purpose |
 |----------|--------|
 | [README.md](README.md) | Overview, install, quick start. |
-| [WHY_THIS_SOLUTION.md](WHY_THIS_SOLUTION.md) | Why this is needed (existing tools vs cross-tool gap); when to use / skip. |
 | [NEED_ANALYSIS.md](NEED_ANALYSIS.md) | Do you need this? Decision tree + examples (need vs don't need scenarios). |
 | [HOW_IT_WORKS.md](HOW_IT_WORKS.md) | Problem, solution, hub-and-spoke, flow. |
-| [DOCUMENT_INDEX.md](DOCUMENT_INDEX.md) | Index of all docs (for humans and AI). |
 | [CLI_USAGE.md](CLI_USAGE.md) | All CLI commands and examples. |
 | [QUICK_START.md](QUICK_START.md) | Copy-paste examples. |
 | [CHANGELOG.md](CHANGELOG.md) | Release history and changes. |

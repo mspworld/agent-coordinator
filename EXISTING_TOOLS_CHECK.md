@@ -140,4 +140,4 @@
 
 ---
 
-*For feature-by-feature comparison, see [COMPETITIVE_COMPARISON.md](COMPETITIVE_COMPARISON.md). For why this solution is needed, see [WHY_THIS_SOLUTION.md](WHY_THIS_SOLUTION.md).*
+*For feature-by-feature comparison, see [COMPETITIVE_COMPARISON.md](COMPETITIVE_COMPARISON.md). For product overview, see [PRODUCT.md](PRODUCT.md).*
