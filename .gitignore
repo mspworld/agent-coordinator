@@ -1,0 +1,16 @@
+node_modules/
+shared-state.json
+shared-state.json.lock
+test-shared-state.json
+test-shared-state.json.lock
+*.log
+.DS_Store
+
+# Local coordinator runtime state (generated)
+.agent-coordinator/
+.claude/
+.gemini/
+.cursor/
+
+# Build artifacts
+*.tgz

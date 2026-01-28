@@ -1,0 +1,43 @@
+{
+  "name": "agent-coordinator",
+  "version": "1.9.0",
+  "description": "Shared context and conflict detection for Cursor, Claude Code, and other AI coding tools",
+  "main": "coordinator-simple.js",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mspworld/agent-coordinator.git"
+  },
+  "homepage": "https://github.com/mspworld/agent-coordinator#readme",
+  "bugs": {
+    "url": "https://github.com/mspworld/agent-coordinator/issues"
+  },
+  "bin": {
+    "coordinator": "./cli.js",
+    "flow": "./flow-analytics-cli.js"
+  },
+  "scripts": {
+    "test": "node test-simple.js",
+    "test:simple": "node test-simple.js",
+    "test:cross-tool": "node test-simple.js",
+    "test:parallel": "node examples/parallel-development-example.js",
+    "cli": "node cli.js"
+  },
+  "keywords": [
+    "cursor",
+    "claude-code",
+    "ai-agents",
+    "coordination",
+    "conflict-prevention",
+    "shared-context",
+    "multi-tool",
+    "agent-coordination",
+    "state-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

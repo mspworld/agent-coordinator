@@ -1,0 +1,16 @@
+.agent-coordinator/
+.claude/
+.gemini/
+.cursor/
+
+# Local tool memory / injected context
+CLAUDE.md
+
+# Node/npm cruft
+node_modules/
+npm-debug.log*
+*.tgz
+
+# OS/editor
+.DS_Store
+*.log

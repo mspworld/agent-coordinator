@@ -1,0 +1,370 @@
+# Agent Coordinator Test Cases
+# Language-agnostic test cases for any implementation
+
+# Test Format:
+# - name: Test name
+#   function: Function to test
+#   input: Input parameters
+#   expected: Expected output
+#   description: What this test validates
+
+tests:
+  # declareStateChange tests
+  - name: declare_state_change_basic
+    function: declareStateChange
+    input:
+      tool: "cursor"
+      key: "AUTH_METHOD"
+      oldValue: "JWT"
+      newValue: "Sessions"
+      options: {}
+    expected:
+      value: "Sessions"
+      previous_value: "JWT"
+      set_by: "cursor"
+      tool: "cursor"
+    description: Basic state change declaration
+
+  - name: declare_state_change_with_reason
+    function: declareStateChange
+    input:
+      tool: "cursor"
+      key: "AUTH_METHOD"
+      oldValue: "JWT"
+      newValue: "Sessions"
+      options:
+        reason: "Better security"
+    expected:
+      value: "Sessions"
+      reason: "Better security"
+    description: State change with reason
+
+  - name: declare_state_change_with_files
+    function: declareStateChange
+    input:
+      tool: "cursor"
+      key: "AUTH_METHOD"
+      oldValue: "JWT"
+      newValue: "Sessions"
+      options:
+        files: ["src/auth/sessions.ts"]
+    expected:
+      value: "Sessions"
+      files_affected: ["src/auth/sessions.ts"]
+    description: State change with affected files
+
+  # getState tests
+  - name: get_state_existing_key
+    function: getState
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+    input:
+      key: "AUTH_METHOD"
+    expected:
+      value: "Sessions"
+      set_by: "cursor"
+    description: Get existing state key
+
+  - name: get_state_nonexistent_key
+    function: getState
+    input:
+      key: "NONEXISTENT"
+    expected: null
+    description: Get non-existent state key returns null
+
+  - name: get_state_all
+    function: getState
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+      - function: declareStateChange
+        params:
+          tool: "antigravity"
+          key: "API_VERSION"
+          oldValue: "v1"
+          newValue: "v2"
+    input:
+      key: null
+    expected:
+      AUTH_METHOD:
+        value: "Sessions"
+      API_VERSION:
+        value: "v2"
+    description: Get all state returns object with all keys
+
+  # recordDecision tests
+  - name: record_decision_basic
+    function: recordDecision
+    input:
+      decision:
+        tool: "cursor"
+        type: "state_change"
+        key: "AUTH_METHOD"
+        old_value: "JWT"
+        new_value: "Sessions"
+    expected: null
+    verify:
+      function: getDecisions
+      filter: {}
+      expected_length: 1
+    description: Record a decision
+
+  # getDecisions tests
+  - name: get_decisions_all
+    function: getDecisions
+    setup:
+      - function: recordDecision
+        params:
+          decision:
+            tool: "cursor"
+            type: "state_change"
+            key: "AUTH_METHOD"
+    input:
+      filter: {}
+    expected_length: 1
+    description: Get all decisions
+
+  - name: get_decisions_filter_by_tool
+    function: getDecisions
+    setup:
+      - function: recordDecision
+        params:
+          decision:
+            tool: "cursor"
+            type: "state_change"
+            key: "AUTH_METHOD"
+      - function: recordDecision
+        params:
+          decision:
+            tool: "antigravity"
+            type: "state_change"
+            key: "API_VERSION"
+    input:
+      filter:
+        tool: "cursor"
+    expected_length: 1
+    description: Filter decisions by tool
+
+  - name: get_decisions_filter_by_key
+    function: getDecisions
+    setup:
+      - function: recordDecision
+        params:
+          decision:
+            tool: "cursor"
+            type: "state_change"
+            key: "AUTH_METHOD"
+      - function: recordDecision
+        params:
+          decision:
+            tool: "antigravity"
+            type: "state_change"
+            key: "API_VERSION"
+    input:
+      filter:
+        key: "AUTH_METHOD"
+    expected_length: 1
+    description: Filter decisions by key
+
+  # recordContext tests
+  - name: record_context_basic
+    function: recordContext
+    input:
+      tool: "cursor"
+      context:
+        type: "chat"
+        message: "Change auth to Sessions"
+    expected: null
+    verify:
+      function: getContext
+      tool: "cursor"
+      expected_length: 1
+    description: Record context for a tool
+
+  # getContext tests
+  - name: get_context_by_tool
+    function: getContext
+    setup:
+      - function: recordContext
+        params:
+          tool: "cursor"
+          context:
+            type: "chat"
+            message: "Test message"
+    input:
+      tool: "cursor"
+    expected_length: 1
+    description: Get context for specific tool
+
+  - name: get_context_all
+    function: getContext
+    setup:
+      - function: recordContext
+        params:
+          tool: "cursor"
+          context:
+            type: "chat"
+            message: "Test"
+      - function: recordContext
+        params:
+          tool: "antigravity"
+          context:
+            type: "decision"
+            message: "Test"
+    input:
+      tool: null
+    expected:
+      cursor:
+        length: 1
+      antigravity:
+        length: 1
+    description: Get all context returns object with all tools
+
+  # generateContextString tests
+  - name: generate_context_string_with_state
+    function: generateContextString
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+          options:
+            reason: "Better security"
+    input:
+      forTool: "antigravity"
+    expected_contains:
+      - "SHARED PROJECT STATE"
+      - "AUTH_METHOD: Sessions"
+      - "Set by: cursor"
+      - "Reason: Better security"
+    description: Generate context string includes state
+
+  - name: generate_context_string_excludes_own_context
+    function: generateContextString
+    setup:
+      - function: recordContext
+        params:
+          tool: "cursor"
+          context:
+            type: "chat"
+            message: "Test"
+    input:
+      forTool: "cursor"
+    expected_not_contains:
+      - "cursor:"
+    description: Context string excludes requesting tool's own context
+
+  # detectConflicts tests
+  - name: detect_conflicts_none
+    function: detectConflicts
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+    input: {}
+    expected_length: 0
+    description: No conflicts when single tool sets state
+
+  - name: detect_conflicts_multiple_tools_different_values
+    function: detectConflicts
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+      - function: declareStateChange
+        params:
+          tool: "antigravity"
+          key: "AUTH_METHOD"
+          oldValue: "Sessions"
+          newValue: "JWT"
+    input: {}
+    expected_length: 1
+    expected:
+      - type: "state_conflict"
+        key: "AUTH_METHOD"
+        severity: "critical"
+    description: Detect conflict when multiple tools set same key to different values
+
+  - name: detect_conflicts_same_value_no_conflict
+    function: detectConflicts
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+      - function: declareStateChange
+        params:
+          tool: "antigravity"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+    input: {}
+    expected_length: 0
+    description: No conflict when multiple tools set same key to same value
+
+  # Edge cases
+  - name: declare_state_change_overwrite
+    function: declareStateChange
+    setup:
+      - function: declareStateChange
+        params:
+          tool: "cursor"
+          key: "AUTH_METHOD"
+          oldValue: "JWT"
+          newValue: "Sessions"
+    input:
+      tool: "antigravity"
+      key: "AUTH_METHOD"
+      oldValue: "Sessions"
+      newValue: "OAuth"
+    expected:
+      value: "OAuth"
+      previous_value: "Sessions"
+      set_by: "antigravity"
+    description: Overwriting existing state preserves previous value
+
+  - name: get_state_empty_initial
+    function: getState
+    input:
+      key: null
+    expected: {}
+    description: Get all state returns empty object when no state exists
+
+  - name: record_context_multiple_entries
+    function: recordContext
+    setup:
+      - function: recordContext
+        params:
+          tool: "cursor"
+          context:
+            type: "chat"
+            message: "First"
+    input:
+      tool: "cursor"
+      context:
+        type: "chat"
+        message: "Second"
+    verify:
+      function: getContext
+      tool: "cursor"
+      expected_length: 2
+    description: Multiple context entries are preserved
